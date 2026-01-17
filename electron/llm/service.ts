@@ -339,9 +339,18 @@ Return JSON:
                 responseStr = await provider.generateContent({ prompt });
             }
 
-            const response = safeParseJSON(responseStr);
+            let response = safeParseJSON(responseStr);
+
+            // Robust Parsing: Handle Markdown code blocks (common with thinking models like DeepSeek)
+            if (!response) {
+                const jsonMatch = responseStr.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+                if (jsonMatch) {
+                    response = safeParseJSON(jsonMatch[1]);
+                }
+            }
 
             if (!response || !response.cards) {
+                console.error('[LLMService] Invalid card response:', responseStr.slice(0, 500));
                 throw new Error("Invalid LLM response format for cards");
             }
 
