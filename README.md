@@ -1,123 +1,256 @@
 # ShuTong (书童)
 
-**ShuTong** is an intelligent, AI-powered screen time tracker / personal context assistant that captures, analyzes, and organizes your digital life. It refers to [Dayflow](https://github.com/JerryZLiu/Dayflow), [MineContext](https://github.com/volcengine/MineContext) and ChatGPT Pulse ideas.
+<p align="center">
+  <img src="ShuTong.png" alt="ShuTong Logo" width="200"/>
+</p>
 
-ShuTong is built with Electron, React, and local/remote AI capabilities, it records your activity and provides insightful analysis without compromising privacy (with local LLM only if you configured).
+**ShuTong** is an intelligent, AI-powered screen time tracker and personal context assistant that captures, analyzes, and organizes your digital life. Inspired by [Dayflow](https://github.com/JerryZLiu/Dayflow), [MineContext](https://github.com/volcengine/MineContext), and ChatGPT Pulse concepts.
 
-This project is still under development.
+Built with Electron, React, and local/remote AI capabilities, ShuTong records your activity and provides insightful analysis without compromising privacy — especially when configured with local LLMs.
 
-## Features
+> ⚠️ **Note**: This project is under active development.
 
-- **AI-Powered Analysis**: Automatically categorizes your activities and generates summaries using LLMs (OpenAI-compatible providers, Gemini, etc.).
-- **Smart Timeline (Timeline 2.0)**:
-    - **Semantic Segmentation**: Replaces time-based chunks with event-based smart batching. Segments activity by actual context (App/Project/File).
-    - **OCR Context**: "Reads" the text on your screen (code, logs, docs) to give the AI visual + textual understanding.
-- **Pulse Agent**: A LangGraph-powered reasoning engine that provides:
-    - **Briefing**: Daily summaries of your activities.
-    - **Action**: Proactive suggestions based on your current context.
-    - **Sprouting**: Connecting related ideas and activities.
-    - **Challenge**: Reflective questions to help you grow.
-- **Semantic Search**: Powered by vector database **LanceDB**, allowing you to search your history using natural language.
-- **Screen Recording & Timelapse**: Captures your day in the background and lets you review it with a high-performance timelapse player.
-- **Global i18n**: Full support for multiple languages (English & Chinese).
-- **MCP Support(TBD)**: Built-in support for the Model Context Protocol (MCP) to extend capabilities with external tools. 
-- **Privacy First**: All data, including screenshots and vector embeddings, is stored locally on your device.
-- **Automation Ready**: Control recording via deep links (`shutong://`), perfect for integration with Raycast, Alfred, or Shortcuts.
+---
 
-> 📚 **Detailed Documentation**:
-> - [Architecture Design](docs/designs/enhance-timeline-insights.md)
-> - [Timeline Functions](docs/functions/timeline_enh.md)
-> - [Smart Capture Strategy](docs/functions/smart-capture-func.md)
+## ✨ Features
 
-## Getting Started
+### 🤖 AI-Powered Analytics
+- **Automatic Activity Categorization**: Generates summaries using LLMs (OpenAI-compatible providers, Gemini, Ollama, etc.)
+- **Productivity Insights**: Deep work tracking, focus metrics, and productivity score analysis
+- **Multi-OCR Engine Support**: Tesseract.js (offline) and PaddleOCR (high-performance WebGL)
+
+### 📊 Smart Timeline (Timeline 2.0)
+- **Semantic Segmentation**: Event-based smart batching instead of fixed time chunks
+- **Context-Aware Grouping**: Segments activity by actual context (App/Project/File)
+- **OCR Context**: Reads screen text (code, logs, docs) for comprehensive AI understanding
+
+### 💡 Pulse Agent
+A LangGraph-powered reasoning engine providing:
+- **Briefing Cards**: Daily/weekly activity summaries
+- **Action Cards**: Proactive suggestions based on current context
+- **Challenge Cards**: Reflective questions to help you grow
+- **Research Proposals**: AI-generated research topics based on your activities
+
+### 🌱 Sprouts
+Knowledge connection system that:
+- Links related ideas and activities across time
+- Grows "knowledge sprouts" from your daily activities
+- Provides AI expert consultation for deeper exploration
+
+### 🔍 Semantic Search
+- Powered by **LanceDB** vector database
+- Natural language search through your activity history
+- Context-aware retrieval for intelligent responses
+
+### 📹 Screen Recording & Timelapse
+- Background screen capture with smart intervals
+- High-performance timelapse player for day review
+- Video generation from activity screenshots
+
+### 🌐 Additional Features
+- **Global i18n**: Full support for English & Chinese
+- **Privacy First**: All data stored locally on your device
+- **MCP Support** (TBD): Model Context Protocol for extending capabilities
+- **Deep Link Automation**: Control via `shutong://` protocol
+- **Performance Dashboard**: Real-time system metrics and resource monitoring
+- **Data Backup & Restore**: Export and import your activity data
+
+---
+
+## 📚 Documentation
+
+| Document | Description |
+|:---------|:------------|
+| [Software Architecture](docs/arch/opencontext_arch.md) | System architecture and design patterns |
+| [Capture & Analysis Workflow](docs/arch/capture_and_analysis_workflow_2026.md) | Screen capture and AI processing pipeline |
+| [Timeline Functions](docs/functions/timeline_enh.md) | Enhanced timeline feature documentation |
+| [Smart Capture Strategy](docs/functions/smart-capture-func.md) | Intelligent screenshot capture logic |
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
-- npm or yarn
-- FFmpeg (optional; required for generating activity videos)
+- **Node.js** v18 or higher
+- **npm** (or yarn/pnpm)
+- **FFmpeg** (optional; for video generation)
 
 ### Installation
 
-1.  **Clone the repository**
-    ```bash
-    git clone https://github.com/hobbytp/ShuTong.git
-    cd ShuTong
-    ```
+```bash
+# Clone the repository
+git clone https://github.com/hobbytp/ShuTong.git
+cd ShuTong
 
-2.  **Install dependencies**
-    ```bash
-    npm install
-    ```
+# Install dependencies
+npm install
 
-3.  **Run in development mode**
-    ```bash
-    npm run dev
-    ```
+# Run in development mode
+npm run dev
+```
 
 ### LLM Configuration
 
-- Configure providers and per-role routing in `llm_config.json` or via the in-app settings.
-- Common roles include `PULSE_AGENT`, `SCREEN_ANALYZE`, `TEXT_SUMMARY`, and `DEEP_THINKING`.
+Configure LLM providers and role-based routing in `llm_config.json` or via in-app settings.
+
+| Role | Purpose |
+|:-----|:--------|
+| `PULSE_AGENT` | Pulse card generation |
+| `SCREEN_ANALYZE` | Screenshot analysis |
+| `TEXT_SUMMARY` | Text summarization |
+| `DEEP_THINKING` | Complex reasoning tasks |
+
+---
+
+## 🛠️ Development
+
+### Available Commands
+
+| Command | Description |
+|:--------|:------------|
+| `npm run dev` | Start development server (Frontend + Electron) |
+| `npm run build` | Type-check and build production app |
+| `npm run build:dir` | Build without packaging (for testing) |
+| `npm run test` | Run unit tests (Vitest) |
+| `npm run test:e2e` | Run end-to-end tests (Playwright) |
+| `npm run lint` | Run code quality checks (ESLint) |
+| `npm run preflight` | Full validation: build + test + lint |
+| `npm run stop` | Stop running development server |
 
 ### Building for Production
-
-To create a distributable installer for your OS (Windows recommended for now):
 
 ```bash
 npm run build
 ```
 
-The output files will be in the `release/` directory.
+Output files will be in the `release/` directory.
 
-## Automation (Deep Links)
+---
 
-ShuTong supports the `shutong://` protocol, allowing you to control recording from external applications or scripts.
+## 🔗 Automation (Deep Links)
+
+Control ShuTong recording from external applications using the `shutong://` protocol.
 
 ### Supported Commands
 
-- `shutong://start-recording` - Start screen recording
-- `shutong://stop-recording` - Stop screen recording
+| Command | Action |
+|:--------|:-------|
+| `shutong://start-recording` | Start screen recording |
+| `shutong://stop-recording` | Stop screen recording |
 
 ### Examples
 
-Windows (CMD/PowerShell):
-
+**Windows (CMD/PowerShell):**
 ```bat
 start shutong://start-recording
 start shutong://stop-recording
 ```
 
-macOS (Terminal):
-
+**macOS (Terminal):**
 ```bash
 open shutong://start-recording
 open shutong://stop-recording
 ```
 
-Linux (Terminal):
-
+**Linux (Terminal):**
 ```bash
 xdg-open shutong://start-recording
 xdg-open shutong://stop-recording
 ```
 
-## Tech Stack
+---
 
-- **Frontend**: React, TypeScript, TailwindCSS, Vite
-- **Backend / Desktop**: Electron
-- **Database**: Better-SQLite3 (Settings & Activity), LanceDB (Vector Storage)
-- **AI Integration**: LangChain, LangGraph, OpenAI SDK, Google Generative AI (Native Gemini), PaddleOCR (Local OCR via WebGL)
-- **Video Processing**: FFmpeg
+## 🏗️ Tech Stack
 
-## Troubleshooting
+### Frontend (Renderer Process)
+| Technology | Version | Purpose |
+|:-----------|:--------|:--------|
+| React | 18 | UI Framework |
+| TypeScript | 5.5 | Language |
+| Vite | 7 | Build Tool |
+| Tailwind CSS | 4 | Styling |
+| Zustand | 5 | State Management |
+| Lucide React | - | Icons |
+| react-i18next | - | Internationalization |
 
-- If native modules (e.g. `better-sqlite3`) fail to load/build, try: `npm run rebuild`.
+### Backend (Main Process)
+| Technology | Version | Purpose |
+|:-----------|:--------|:--------|
+| Electron | 39 | Desktop Runtime |
+| better-sqlite3 | 12 | Relational Database |
+| LanceDB | 0.23 | Vector Database |
+| neo4j-driver | 6 | Knowledge Graph |
+| LangChain/LangGraph | 1.x | AI Orchestration |
+| OpenAI SDK | 6 | LLM Integration |
+| PaddleJS OCR | - | High-perf OCR (WebGL) |
+| Tesseract.js | 7 | Offline OCR |
 
-## Contributing
+### Testing & Tooling
+| Technology | Purpose |
+|:-----------|:--------|
+| Vitest | Unit/Integration Testing |
+| Playwright | E2E Testing |
+| ESLint | Code Quality |
+| electron-builder | Packaging |
+
+---
+
+## 📁 Project Structure
+
+```
+ShuTong/
+├── electron/           # Main process (Electron backend)
+│   ├── features/       # Feature-based modules
+│   │   ├── analytics/  # Productivity analytics
+│   │   ├── capture/    # Screen capture
+│   │   ├── pulse/      # Pulse Agent
+│   │   ├── sprout/     # Sprouts system
+│   │   ├── timeline/   # Timeline processing
+│   │   └── video/      # Video generation
+│   ├── llm/            # LLM service and prompts
+│   └── infrastructure/ # Shared infrastructure
+├── src/                # Renderer process (React frontend)
+│   ├── components/     # Reusable UI components
+│   ├── pages/          # Page components
+│   ├── features/       # Feature-specific components
+│   └── locales/        # i18n translations
+├── shared/             # Shared types and IPC contracts
+├── docs/               # Documentation
+├── tests/              # Test suites
+└── openspec/           # OpenSpec specifications
+```
+
+---
+
+## 🔧 Troubleshooting
+
+### Native Module Issues
+If native modules (e.g., `better-sqlite3`) fail to load/build:
+```bash
+npm run rebuild
+```
+
+### Development Server Won't Start
+```bash
+npm run stop
+npm run dev
+```
+
+---
+
+## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-## License
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
 
 [MIT](LICENSE) © Peng Tan
