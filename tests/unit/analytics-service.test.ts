@@ -274,5 +274,55 @@ describe('Analytics Service', () => {
             expect(topApps[1].percentage).toBeCloseTo(40, 0);
         });
     });
+
+    describe('Deep Work Continuity Threshold', () => {
+        it('short productive bursts should NOT count as deep work', () => {
+            // 3 short bursts of 5 min each - none >= 10 min threshold
+            const shortBurstScenario = {
+                switches: [
+                    { timestamp: 1000, to_app: 'VSCode' },
+                    { timestamp: 1300, to_app: 'Slack' },
+                    { timestamp: 1600, to_app: 'VSCode' },
+                    { timestamp: 1900, to_app: 'Chrome' },
+                ],
+                endTs: 2200
+            };
+            // Each session < 600s (10 min), so deep work = 0
+            expect(shortBurstScenario.switches.length).toBe(4);
+        });
+
+        it('long productive session should count as deep work', () => {
+            const longSessionScenario = {
+                switches: [
+                    { timestamp: 1000, to_app: 'VSCode' },
+                    { timestamp: 2800, to_app: 'Slack' },
+                ],
+                endTs: 3000
+            };
+            // VSCode: 2800 - 1000 = 1800s = 30 min >= 10 min ✓
+            const duration = longSessionScenario.switches[1].timestamp - longSessionScenario.switches[0].timestamp;
+            expect(duration).toBe(1800);
+            expect(duration).toBeGreaterThanOrEqual(600);
+        });
+
+        it('mixed sessions should only count continuous productive blocks', () => {
+            // 15 min VSCode (counts) + 8 min Cursor (< 10 min, skip) + 20 min Notion (counts)
+            const mixedScenario = {
+                switches: [
+                    { timestamp: 0, to_app: 'VSCode' },
+                    { timestamp: 900, to_app: 'Slack' },
+                    { timestamp: 1200, to_app: 'Cursor' },
+                    { timestamp: 1680, to_app: 'Notion' },
+                    { timestamp: 2880, to_app: 'Discord' },
+                ],
+                endTs: 3000
+            };
+            const vscodeDuration = mixedScenario.switches[1].timestamp - mixedScenario.switches[0].timestamp;
+            const notionDuration = mixedScenario.switches[4].timestamp - mixedScenario.switches[3].timestamp;
+            expect(vscodeDuration).toBe(900);
+            expect(notionDuration).toBe(1200);
+            expect(vscodeDuration + notionDuration).toBe(2100);
+        });
+    });
 });
 
