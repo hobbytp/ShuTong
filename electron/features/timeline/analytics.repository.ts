@@ -113,6 +113,49 @@ export class DefaultAnalyticsRepository implements IAnalyticsRepository {
         }
     }
 
+    /**
+     * Minimum duration (in seconds) for a productive session to count as "Deep Work".
+     * Based on cognitive science research: flow state requires ~10-15 min ramp-up.
+     */
+    private static readonly DEEP_WORK_MIN_CONTINUITY_SECONDS = 600; // 10 minutes
+
+    /**
+     * Calculate deep work seconds with continuity threshold.
+     * Only counts productive app sessions that last >= DEEP_WORK_MIN_CONTINUITY_SECONDS.
+     */
+    private calculateDeepWorkWithContinuity(startTs: number, endTs: number): number {
+        const switches = this.getAllWindowSwitches(startTs, endTs);
+        if (switches.length === 0) return 0;
+
+        let deepWorkSeconds = 0;
+        let sessionStart = switches[0].timestamp;
+        let sessionApp = switches[0].to_app;
+
+        for (let i = 1; i < switches.length; i++) {
+            const sw = switches[i];
+            const sessionDuration = sw.timestamp - sessionStart;
+            const sessionCategory = ActivityCategorizer.categorize(sessionApp);
+
+            // If the previous session was productive and long enough, count it
+            if (sessionCategory === 'productive' && sessionDuration >= DefaultAnalyticsRepository.DEEP_WORK_MIN_CONTINUITY_SECONDS) {
+                deepWorkSeconds += sessionDuration;
+            }
+
+            // Start new session
+            sessionStart = sw.timestamp;
+            sessionApp = sw.to_app;
+        }
+
+        // Handle the final session (from last switch to endTs)
+        const finalDuration = endTs - sessionStart;
+        const finalCategory = ActivityCategorizer.categorize(sessionApp);
+        if (finalCategory === 'productive' && finalDuration >= DefaultAnalyticsRepository.DEEP_WORK_MIN_CONTINUITY_SECONDS) {
+            deepWorkSeconds += finalDuration;
+        }
+
+        return deepWorkSeconds;
+    }
+
     getProductivityStats(startTs: number, endTs: number): ProductivityStatsRecord {
         const startTime = performance.now();
         const db = getDatabase();
@@ -126,31 +169,26 @@ export class DefaultAnalyticsRepository implements IAnalyticsRepository {
         }
 
         try {
-            // 1. Calculate Active Minutes & Deep Work (based on Cards)
-            const cardStats = db.prepare(`
-                SELECT 
-                    COALESCE(SUM(end_ts - start_ts), 0) / 60 as total_minutes,
-                    COALESCE(SUM(CASE WHEN category IN ('Coding', 'Writing', 'Research') THEN end_ts - start_ts ELSE 0 END), 0) / 60 as deep_minutes
-                FROM timeline_cards
-                WHERE start_ts >= ? AND end_ts <= ?
-            `).get(startTs, endTs) as { total_minutes: number; deep_minutes: number };
+            // 1. Get Dwell Stats directly from Window Switches (Source of Truth for Time)
+            const dwellStats = this.getWindowDwellStats(startTs, endTs);
 
-            // 2. Calculate App Usage (based on Window Switches during active cards)
-            // Note: This is an approximation. A more accurate way would be to align switches with cards.
-            // For Phase 1, we aggregate duration of switches that fall within the day.
-            // Improve: Filter switches that overlap with 'idle' cards if we had them.
-            const appStats = db.prepare(`
-                SELECT 
-                    to_app as app_name,
-                    SUM(duration) / 60 as duration_minutes
-                FROM window_switches
-                WHERE timestamp >= ? AND timestamp <= ?
-                GROUP BY to_app
-                ORDER BY duration_minutes DESC
-                LIMIT 10
-            `).all(startTs, endTs) as { app_name: string; duration_minutes: number }[];
+            // Calculate totals
+            const totalSeconds = dwellStats.reduce((sum, item) => sum + item.total_seconds, 0);
+            const totalActiveMinutes = Math.round(totalSeconds / 60);
 
-            // 3. Context Switches
+            // 2. Calculate Deep Work with Continuity Threshold
+            // Only sustained productive sessions (>= 10 min) count
+            const deepWorkSeconds = this.calculateDeepWorkWithContinuity(startTs, endTs);
+            const deepWorkMinutes = Math.round(deepWorkSeconds / 60);
+
+            // 3. Calculate App Usage based on Categories (for chart display)
+            const appUsage = dwellStats.map(item => ({
+                app_name: item.app,
+                duration_minutes: Math.round(item.total_seconds / 60),
+                category: ActivityCategorizer.categorize(item.app)
+            })).sort((a, b) => b.duration_minutes - a.duration_minutes);
+
+            // 4. Context Switches
             const switchCount = db.prepare(`
                 SELECT COUNT(*) as count
                 FROM window_switches
@@ -161,13 +199,9 @@ export class DefaultAnalyticsRepository implements IAnalyticsRepository {
             metrics.observeHistogram('analytics_report_duration_seconds', totalDuration, { report: 'productivity_stats' });
 
             return {
-                total_active_minutes: Math.round(cardStats.total_minutes),
-                deep_work_minutes: Math.round(cardStats.deep_minutes),
-                app_usage: appStats.map(s => ({
-                    app_name: s.app_name,
-                    duration_minutes: Math.round(s.duration_minutes),
-                    category: ActivityCategorizer.categorize(s.app_name)
-                })),
+                total_active_minutes: totalActiveMinutes,
+                deep_work_minutes: deepWorkMinutes,
+                app_usage: appUsage.slice(0, 10), // Top 10
                 context_switches: switchCount.count
             };
 
@@ -264,17 +298,25 @@ export class DefaultAnalyticsRepository implements IAnalyticsRepository {
         if (!db) return [];
 
         try {
-            // 1. Get raw duration per window title
+            // 1. Get raw duration per window title using LEAD calc
+            // Note: We need to filter by appName first.
             const rawStats = db.prepare(`
+                WITH ranked AS (
+                    SELECT 
+                        to_title,
+                        timestamp,
+                        LEAD(timestamp) OVER (ORDER BY timestamp) as next_ts
+                    FROM window_switches
+                    WHERE to_app = ? AND timestamp >= ? AND timestamp <= ?
+                )
                 SELECT 
                     to_title as window_title,
-                    SUM(duration) / 60 as duration_minutes
-                FROM window_switches
-                WHERE to_app = ? AND timestamp >= ? AND timestamp <= ?
+                    SUM(COALESCE(next_ts, ?) - timestamp) / 60 as duration_minutes
+                FROM ranked
                 GROUP BY to_title
                 ORDER BY duration_minutes DESC
                 LIMIT 20
-            `).all(appName, startTs, endTs) as { window_title: string; duration_minutes: number }[];
+            `).all(appName, startTs, endTs, endTs) as { window_title: string; duration_minutes: number }[];
 
             // 2. Calculate percentages
             const totalDuration = rawStats.reduce((sum, item) => sum + item.duration_minutes, 0);

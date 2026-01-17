@@ -22,11 +22,14 @@ export class AnalyticsService {
     async getProductivitySummary(dateStr: string): Promise<ProductivitySummary> {
         try {
             const targetDate = new Date(dateStr);
-            const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0)).getTime();
-            const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999)).getTime();
+            // IMPORTANT: window_switches.timestamp is stored in SECONDS (not milliseconds)
+            // We must convert getTime() (ms) to seconds by dividing by 1000
+            const startOfDay = Math.floor(new Date(targetDate.setHours(0, 0, 0, 0)).getTime() / 1000);
+            const endOfDay = Math.floor(new Date(targetDate.setHours(23, 59, 59, 999)).getTime() / 1000);
 
             const stats = defaultAnalyticsRepository.getProductivityStats(startOfDay, endOfDay);
             const hourlyStats = defaultAnalyticsRepository.getHourlyProductivityStats(startOfDay, endOfDay);
+
 
             // Calculate percentage for app usage
             const totalAppDuration = stats.app_usage.reduce((sum, app) => sum + app.duration_minutes, 0);
