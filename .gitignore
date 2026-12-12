@@ -73,7 +73,12 @@ MineContext/
 !docs/**/*.md
 !docs/*.md
 !README.md
+!README_zh.md
+!GEMINI.md
+!AGENTS.md
 !openspec/
+!.agent/
+!.agent/**/*.md
 #oss/
 
 .claude/
