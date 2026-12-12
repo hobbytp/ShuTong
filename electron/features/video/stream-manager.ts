@@ -84,7 +84,7 @@ export class StreamManager {
 
         for (const [_id, entry] of this.streams) {
             clearTimeout(entry.timeout);
-            closePromises.push(entry.handle.close().catch(e => console.error('Error closing stream on dispose:', e)));
+            closePromises.push(Promise.resolve(entry.handle.close()).catch(e => console.error('Error closing stream on dispose:', e)));
         }
 
         this.streams.clear();

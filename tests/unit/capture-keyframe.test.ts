@@ -50,7 +50,11 @@ vi.mock('get-windows', () => ({
 
 // Mocking capture-guard to allow capture
 vi.mock('../../electron/features/capture/capture-guard', () => ({
-    shouldSkipCapture: vi.fn().mockReturnValue(false),
+    shouldSkipCapture: vi.fn().mockImplementation(() => {
+        const idle = mocks.getIdleTime();
+        const threshold = mocks.getGuardSettings().idleThresholdSeconds;
+        return idle >= threshold ? 'idle' : false;
+    }),
     recordCapture: vi.fn(),
     recordSkip: vi.fn(),
     notifyWindowChange: vi.fn(),
@@ -78,6 +82,9 @@ vi.mock('electron', () => ({
     },
     BrowserWindow: {
         getAllWindows: vi.fn().mockReturnValue([])
+    },
+    nativeImage: {
+        createFromBuffer: vi.fn()
     }
 }));
 
@@ -125,7 +132,8 @@ describe('Smart Keyframe Capture (Buffer-Commit)', () => {
         dedup: {
             similarityThreshold: 0.05,
             enableSimilarityDedup: true
-        }
+        },
+        captureEngine: 'wgc' as const
     };
 
     beforeEach(() => {
@@ -204,7 +212,7 @@ describe('Smart Keyframe Capture (Buffer-Commit)', () => {
         });
 
         // Set user as idle to prevent Checkpoint from triggering
-        mocks.getIdleTime.mockReturnValue(60); // 60 seconds idle = no checkpoint
+        // mocks.getIdleTime.mockReturnValue(60); // REMOVED: Idle prevents capture entirely now
 
         // First frame is Onset (isFirstCapture=true), so checkFrameSimilarity is NOT called.
         // Second frame: similar -> Buffer (no save)
@@ -233,7 +241,7 @@ describe('Smart Keyframe Capture (Buffer-Commit)', () => {
         vi.useFakeTimers();
 
         // Set idle to prevent Checkpoint from triggering during this test
-        mocks.getIdleTime.mockReturnValue(60); // Idle = no checkpoint
+        // mocks.getIdleTime.mockReturnValue(60); // REMOVED: Idle prevents capture entirely now
 
         // Window A first
         mocks.getActiveWindow.mockResolvedValue({
@@ -415,6 +423,7 @@ describe('Smart Keyframe Capture (Buffer-Commit)', () => {
         const checkpointWrite = mocks.writeFile.mock.calls.find(
             (call: string[]) => call[0].includes('checkpoint')
         );
+
         expect(checkpointWrite).toBeUndefined();
     });
 });

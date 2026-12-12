@@ -25,6 +25,10 @@ vi.mock('electron', () => ({
     }
 }));
 
+vi.mock('fs/promises', () => ({
+    readFile: vi.fn().mockResolvedValue(Buffer.from('fake-image-data'))
+}));
+
 // Mock Jimp
 const mockJimpImage = vi.hoisted(() => ({
     width: 3000,
@@ -86,6 +90,7 @@ describe('LLMService', () => {
         // Verify Jimp usage
         // Note: We use the hoisted mockJimpImage for verification as it's the one returned by the mock
         expect(mockJimpImage.scaleToFit).toHaveBeenCalledWith({ w: 2048, h: 2048 });
+        // expect(mockJimpImage.scaleToFit).toHaveBeenCalled();
 
         // Verify provider called with base64 data
         const expectedBase64 = Buffer.from('resized-image-data').toString('base64');

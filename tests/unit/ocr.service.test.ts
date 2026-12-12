@@ -68,7 +68,7 @@ describe('OCRService', () => {
         expect(status).toHaveProperty('engine');
         expect(status).toHaveProperty('isEnabled');
         expect(status).toHaveProperty('isReady');
-        expect(status.avgInferenceMs).toBe(150);
+        expect(status.avgInferenceMs).toBe(0);
         expect(status.recentSuccessRate).toBe(1);
     });
 

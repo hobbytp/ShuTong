@@ -35,7 +35,9 @@ describe('Video Renderer', () => {
             on: vi.fn()
         };
         mockVideoAPI = {
-            saveVideo: vi.fn().mockResolvedValue(undefined)
+            openStream: vi.fn().mockResolvedValue('stream-1'),
+            writeChunk: vi.fn().mockResolvedValue(undefined),
+            closeStream: vi.fn().mockResolvedValue(undefined)
         };
 
         vi.stubGlobal('window', {
@@ -97,7 +99,8 @@ describe('Video Renderer', () => {
             requestId: 'req-1',
             outputPath: 'output.mp4'
         });
-        expect(mockVideoAPI.saveVideo).toHaveBeenCalled();
+        expect(mockVideoAPI.openStream).toHaveBeenCalledWith('output.mp4');
+        expect(mockVideoAPI.closeStream).toHaveBeenCalledWith('stream-1');
     });
 
     it('should generate WebM video successfully', async () => {
@@ -113,6 +116,8 @@ describe('Video Renderer', () => {
             requestId: 'req-2',
             outputPath: 'output.webm'
         });
+        expect(mockVideoAPI.openStream).toHaveBeenCalledWith('output.webm');
+        expect(mockVideoAPI.closeStream).toHaveBeenCalledWith('stream-1');
     });
 
     it('should handle errors during generation', async () => {

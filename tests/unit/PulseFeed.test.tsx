@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PulseFeed } from '../../src/pages/PulseFeed';
+import { useSystemStore } from '../../src/stores/systemStore';
 
 // Mock ipcRenderer
 const mockInvoke = vi.fn();
@@ -12,6 +13,7 @@ window.ipcRenderer = {
 describe('PulseFeed Chat Markdown Rendering', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        useSystemStore.setState({ status: 'READY', errorMessage: undefined });
         // Default mock for get-pulse-cards to avoid errors on mount
         mockInvoke.mockImplementation((channel) => {
             if (channel === 'get-pulse-cards') return Promise.resolve({ success: true, cards: [] });

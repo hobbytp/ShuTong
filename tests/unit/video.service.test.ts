@@ -77,6 +77,8 @@ describe('VideoService Window Management', () => {
         generateVideo(['img1.png'], 'out.mp4');
         expect(BrowserWindow).toHaveBeenCalledTimes(1);
 
+        await vi.advanceTimersByTimeAsync(600);
+
         // Get the mock instance and request ID
         const mockWindow = (BrowserWindow as any).mock.results[0].value;
         const sendCall = mockWindow.webContents.send.mock.calls.find((call: any) => call[0] === 'generate-video');

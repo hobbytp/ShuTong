@@ -18,7 +18,7 @@ describe('StreamManager', () => {
         manager = new StreamManager();
         mockFileHandle = {
             write: vi.fn(),
-            close: vi.fn(),
+            close: vi.fn().mockResolvedValue(undefined),
         };
         (fs.open as any).mockResolvedValue(mockFileHandle);
     });
