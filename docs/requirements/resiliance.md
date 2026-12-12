@@ -1,11 +1,11 @@
 # ShuTong 健壮性需求
 
-## Graceful Shutdown
+## Graceful Shutdown （DONE）
 目前关闭太快，不知道是否需要 graceful shutdown。
 
 ---
 
-## 内存管理 (P0 - Critical)
+## 内存管理 (P0 - Critical) - 已经解决
 
 ### 问题描述
 2026-01-03 发现应用长时间运行后崩溃：
@@ -25,8 +25,8 @@ memory allocation of 5242880 bytes failed
 - `[VectorStorage] Added activity` 频繁更新
 
 ### 潜在内存泄漏点
-1. **PaddleOCR WebGL 上下文** - GPU 内存未释放
-2. **Video 生成窗口** - 隐藏窗口累积
+1. **PaddleOCR WebGL 上下文** - GPU 内存未释放 （root cause：windows下，双GPU导致WebGL的问题，已解决：使用Electron Native Capture作为default，WebGL作为fallback）
+2. **Video 生成窗口** - 隐藏窗口累积 (已解决)
 3. **Screenshot Buffer** - 截图缓冲区未回收
 4. **LanceDB 向量索引** - 频繁写入
 

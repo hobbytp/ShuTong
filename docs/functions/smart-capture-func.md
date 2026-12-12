@@ -41,3 +41,14 @@ Smart Capture works automatically. However, you can tweak settings in `config.ya
 
 *   **Interval**: How often to check for screen changes (Default: 1s).
 *   **Dedup Similarity**: Sensitivity for detecting "similar" frames (Default: 0.05).
+
+## Hardware Compatibility (Dual-GPU Laptops)
+
+ShuTong includes a special **Native Control Bypass** engine (`node-screenshots`) to handle dual-GPU laptops (e.g., NVIDIA + Intel hybrid graphics).
+
+*   **Problem**: Standard WGC capture fails on these devices due to GPU context switching.
+*   **Solution**: The system automatically detects this environment and switches to **Native DXGI Capture**.
+*   **Behavior**:
+    *   **Startup**: Checks if Native DXGI is usable.
+    *   **Capture**: Uses DXGI directly, bypassing Electron's buggy WGC implementation.
+    *   **Result**: Zero memory leaks and high-performance capture, even on hybrid graphics systems.
