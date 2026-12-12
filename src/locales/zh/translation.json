@@ -420,6 +420,13 @@
         "loading": "加载中...",
         "confirm_delete": "确定要删除吗？",
         "delete": "删除",
-        "cancel": "取消"
+        "cancel": "取消",
+        "duration": {
+            "unknown": "--",
+            "less_than_minute": "<1分钟",
+            "minutes": "{{count}}分钟",
+            "hours": "{{count}}小时",
+            "hours_minutes": "{{hours}}小时 {{minutes}}分钟"
+        }
     }
 }

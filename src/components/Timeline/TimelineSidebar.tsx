@@ -2,6 +2,7 @@ import { ChevronRight, Download, Filter, Loader2, Search, Sparkles } from 'lucid
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TimelineCard } from '../../lib/ipc';
+import { formatDuration, formatTime } from '../../lib/time';
 
 interface SemanticResult {
     id: string;
@@ -212,7 +213,6 @@ export function TimelineSidebar({
 
                 <div className="divide-y divide-zinc-900/50">
                     {displayCards.map(card => {
-                        const start = new Date(card.start_ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                         const colorClass = CATEGORY_COLORS[card.category] || 'bg-zinc-500';
                         const isSelected = card.id === selectedCardId;
 
@@ -235,8 +235,15 @@ export function TimelineSidebar({
 
                                 <div className="flex-1 min-w-0">
                                     <div className="flex justify-between items-baseline mb-1">
-                                        <span className={`text-[10px] font-mono tracking-tight transition-colors ${isSelected ? 'text-zinc-400' : 'text-zinc-600'}`}>{start}</span>
-                                        <span className={`text-[9px] font-bold uppercase tracking-wider ${isSelected ? 'text-zinc-500' : 'text-zinc-700'} opacity-80`}>
+                                        <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                                            <span className={`text-[10px] font-mono tracking-tight transition-colors truncate ${isSelected ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                                                {formatTime(card.start_ts)} - {formatTime(card.end_ts)}
+                                            </span>
+                                            <span className={`text-[9px] px-1 py-0.5 rounded-sm ${isSelected ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-800/50 text-zinc-500'} font-mono shrink-0`}>
+                                                {formatDuration(card.start_ts, card.end_ts)}
+                                            </span>
+                                        </div>
+                                        <span className={`text-[9px] font-bold uppercase tracking-wider ${isSelected ? 'text-zinc-500' : 'text-zinc-700'} opacity-80 ml-2 shrink-0`}>
                                             {card.category}
                                         </span>
                                     </div>

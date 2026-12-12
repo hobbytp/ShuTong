@@ -392,5 +392,21 @@
         "cross_pollination": "Cross-Pollination",
         "rabbit_holes": "Rabbit Holes",
         "experiments": "Experiments"
+    },
+    "common": {
+        "back": "Back",
+        "done": "Done",
+        "active": "Active",
+        "loading": "Loading...",
+        "confirm_delete": "Are you sure you want to delete?",
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "duration": {
+            "unknown": "--",
+            "less_than_minute": "<1m",
+            "minutes": "{{count}}m",
+            "hours": "{{count}}h",
+            "hours_minutes": "{{hours}}h {{minutes}}m"
+        }
     }
 }

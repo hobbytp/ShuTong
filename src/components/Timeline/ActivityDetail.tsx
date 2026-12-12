@@ -1,6 +1,7 @@
 import { Clock, Info, Layout, Pause, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ActivityCard, Observation, Screenshot } from '../../types';
+import { formatDuration, formatTime } from '../../lib/time';
 
 interface ActivityDetailProps {
     cardId: number | null;
@@ -61,9 +62,12 @@ export function ActivityDetail({ cardId }: ActivityDetailProps) {
             {/* Header */}
             <div className="p-8 border-b border-zinc-900 bg-zinc-950/60 backdrop-blur-xl sticky top-0 z-20">
                 <div className="flex justify-between items-center mb-6">
-                    <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-mono bg-zinc-900 px-2 py-1 rounded-md border border-zinc-800">
+                    <div className="flex items-center gap-3 text-[10px] text-zinc-500 font-mono bg-zinc-900 px-2 py-1 rounded-md border border-zinc-800">
                         <Clock size={12} />
-                        {new Date(card.start_ts * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                        <span>{formatTime(card.start_ts)} - {formatTime(card.end_ts)}</span>
+                        <span className="px-1.5 py-0.5 bg-zinc-800 rounded text-zinc-400">
+                            {formatDuration(card.start_ts, card.end_ts)}
+                        </span>
                     </div>
                     <span className="px-3 py-1 bg-indigo-500/10 text-indigo-400 text-[10px] font-bold uppercase tracking-widest rounded-full border border-indigo-500/20">
                         {card.category}

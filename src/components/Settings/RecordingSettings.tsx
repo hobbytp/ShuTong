@@ -758,7 +758,7 @@ export function RecordingSettings() {
                         </div>
                     )}
                 </div>
-            </div >
+            </div>
             {/* Timeline Analysis Section */}
             <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
                 <h3 className="text-lg font-bold text-zinc-100 mb-6 flex items-center gap-2">
@@ -922,7 +922,7 @@ export function RecordingSettings() {
                         )}
                     </div>
                 </div>
-            </div >
+            </div>
 
             {/* Save Toast */}
             < div className={`fixed bottom-8 right-8 flex items-center gap-2 px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-full shadow-lg transition-all duration-300 ${saveState === 'idle' ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`
@@ -939,7 +939,7 @@ export function RecordingSettings() {
                 <span className="text-sm font-medium text-zinc-200">
                     {saveState === 'saving' ? t('recording.saving', 'Saving changes...') : t('recording.saved', 'Changes saved')}
                 </span>
-            </div >
-        </div >
+            </div>
+        </div>
     );
 }
